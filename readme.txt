@@ -3,16 +3,16 @@ Contributors: ws40
 Tags: weather, signature, forum, email, weather station
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 0.4.5
+Stable tag: 0.4.6
 License: GPLv2 or later
 
 Live, dynamically updated weather signature images for WordPress, forums, and email.
 
 == Description ==
-Generate a 900 × 105 horizontal banner or a 560 × 280 weather card from local WS40 records or an external JSON weather API. Choose Light Breeze, Midnight Weather, Boletus Forest, or Custom.
+Generate a 900 × 105 horizontal banner or a 560 × 280 weather card from local WS40 records or an external JSON weather API. Choose Light Breeze, Midnight Weather, Boletus Forest, Custom, or Christmas Glow.
 
 == Features ==
-* Four designs, each available in compact and card formats.
+* Five designs, each available in compact and card formats.
 * Custom theme lets you change site/domain text, color palette, header and weather-panel colors, footer color, opacity, labels, backgrounds, and visible measurements.
 * Custom theme can use a solid color, transparent background, or an HTTPS image URL (maximum 1.5 MB and 6 megapixels). WordPress safe HTTP requests block unsafe remote targets.
 * Temperature, humidity, wind direction/speed, gusts, timestamp, and station status are read dynamically.
@@ -26,7 +26,7 @@ Generate a 900 × 105 horizontal banner or a 560 × 280 weather card from local 
 1. Back up the current plugin and settings. Remove any duplicate WS40 Weather Signature installations before updating.
 2. Upload the ZIP through WordPress Plugins > Add New > Upload Plugin and confirm replacement of the existing ws40-weather-signature folder.
 3. Open the Weather Signature top-level menu.
-4. Select one of the four designs and click Save Weather Signature Settings.
+4. Select one of the five designs and click Save Weather Signature Settings.
 5. For Custom, configure colors, image URL, opacity, captions, and visible weather fields; save again and inspect its preview.
 6. Set the JSON endpoint or database fields and use Test JSON Connection.
 
@@ -55,6 +55,10 @@ The older style=classic and style=scenic URLs are mapped to Light Breeze and Bol
 * The plugin does not alter the WS40 weather database.
 
 == Changelog ==
+= 0.4.6 =
+* Added Christmas Glow for compact signatures and weather cards.
+* Select Christmas Glow in the gallery or use style="christmas" in the image shortcode.
+
 = 0.4.5 =
 * Standardized all built-in interface and theme labels in English.
 * Translated repository documentation into English and updated the installation guide.

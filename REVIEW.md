@@ -21,7 +21,7 @@ This was a targeted static review, not a full security audit or WordPress runtim
 - Added English release notes and rebuilt the installable package.
 - Preserved existing user settings, theme identifiers and data mappings.
 
-The original v0.4.4 import remains available in Git history. The current `dist` package contains the English v0.4.5 distribution.
+The original v0.4.4 import remains available in Git history. The English v0.4.5 distribution remains available in Git history.
 
 ## Issues to address in a future version
 

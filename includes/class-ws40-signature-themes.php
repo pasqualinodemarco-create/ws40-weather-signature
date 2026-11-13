@@ -4,14 +4,30 @@ if (!defined('ABSPATH')) { exit; }
 if (!class_exists('WS40_Signature_Themes', false)) {
 final class WS40_Signature_Themes {
     public static function names() {
-        return array('light'=>'Light Breeze', 'dark'=>'Midnight Weather', 'minimal'=>'Boletus Forest', 'custom'=>'Custom');
+        return array('light'=>'Light Breeze', 'dark'=>'Midnight Weather', 'minimal'=>'Boletus Forest', 'custom'=>'Custom', 'christmas'=>'Christmas Glow');
     }
     public static function dimensions($layout) {
         return ($layout === 'card') ? array(560,280) : array(900,105);
     }
     private static function palette($style) {
+        if ($style === 'christmas') {
+            return array(
+                'text' => '#fff8e8',
+                'soft' => '#e3eee8',
+                'accent' => '#ffdb94',
+                'humidity' => '#bce9f4',
+                'wind' => '#bcefc9',
+                'gust' => '#ffcf83',
+                'status' => '#95edb5',
+                'border' => '#669482',
+            );
+        }
         if ($style === 'dark') return array('text'=>'#f4f9ff','soft'=>'#9ebbd5','accent'=>'#56bafc','humidity'=>'#47b7ff','wind'=>'#43e1b8','gust'=>'#ffc14c','status'=>'#55ee9c','border'=>'#396da0');
         return array('text'=>'#082a55','soft'=>'#5d7897','accent'=>'#1269bd','humidity'=>'#1878ce','wind'=>'#19966a','gust'=>'#df9218','status'=>'#128550','border'=>'#c9e0f1');
+    }
+    private static function background_asset($style, $layout) {
+        if ($style === 'christmas' && $layout !== 'card') return 'christmas-banner';
+        return $style;
     }
     private static function theme_asset($name) {
         return dirname(__DIR__) . '/assets/themes/' . $name . '.png';
@@ -316,7 +332,7 @@ final class WS40_Signature_Themes {
         $clear=imagecolorallocatealpha($im,0,0,0,127);imagefill($im,0,0,$clear);
         imagealphablending($im,true);
         // Use cover-cropping on banners instead of squashing the landscape artwork.
-        if ($layout === 'card') self::image($im,$style,0,0,$w,$h);
+        if ($style === 'christmas' || $layout === 'card') self::image($im,self::background_asset($style,$layout),0,0,$w,$h);
         else self::banner_background($im,$style,$w,$h);
         $p=self::palette($style);$c=self::content($o,$d,$temp,$wind,$gust,$footer);
         if ($layout==='card') self::draw_card($im,$style,$p,$o,$c,$w,$h);
@@ -356,10 +372,11 @@ final class WS40_Signature_Themes {
         $stateColor=($c['state']==='online') ? $p['status'] : ($c['state']==='stale' ? '#eab856':'#ed6c76');
         imagefilledellipse($im,23,93,7,7,self::color($im,$stateColor));
         self::txt($im,$c['footer'],32,97,9,$p['soft'],false,590);
-        if ($style==='dark') self::rect($im,690,79,195,24,12,'#082e59',28);
+        if ($style === 'christmas') self::rect($im,689,79,198,24,12,'#123a31',0);
+        elseif ($style==='dark') self::rect($im,690,79,195,24,12,'#082e59',28);
         else self::rect($im,689,79,198,24,12,'#ffffff',22);
         self::txt($im,'Powered by',704,97,9,$p['soft']);
-        $logoPath = $style === 'dark' ? self::forest_logo_path() : dirname(__DIR__).'/assets/ws40-meteotemplate-logo.png';
+        $logoPath = in_array($style, array('dark', 'christmas'), true) ? self::forest_logo_path() : dirname(__DIR__).'/assets/ws40-meteotemplate-logo.png';
         $logo=is_readable($logoPath) ? @imagecreatefrompng($logoPath) : false;
         if ($logo) {
             imagecopyresampled($im,$logo,786,80,0,0,92,24,imagesx($logo),imagesy($logo));
@@ -398,7 +415,7 @@ final class WS40_Signature_Themes {
         $stateColor=($c['state']==='online')?$p['status']:($c['state']==='stale'?'#eab856':'#ed6c76');
         imagefilledellipse($im,28,264,9,9,self::color($im,$stateColor));
         self::txt($im,$c['footer'],39,267,10,$p['soft'],false,355);
-        $logoPath = $style === 'dark' ? self::forest_logo_path() : dirname(__DIR__).'/assets/ws40-meteotemplate-logo.png';
+        $logoPath = in_array($style, array('dark', 'christmas'), true) ? self::forest_logo_path() : dirname(__DIR__).'/assets/ws40-meteotemplate-logo.png';
         $logo = is_readable($logoPath) ? @imagecreatefrompng($logoPath) : false;
         if ($logo) {
             imagecopyresampled($im,$logo,468,245,0,0,70,22,imagesx($logo),imagesy($logo));
@@ -411,7 +428,7 @@ final class WS40_Signature_Themes {
         // SVG fallback on servers without GD. Embed local art so the image is self-contained.
         list($w,$h)=self::dimensions($layout);$p=self::palette($style);
         $c=self::content($o,$d,$temp,$wind,$gust,$footer);
-        $asset=self::theme_asset($style);$data=is_readable($asset)?base64_encode(file_get_contents($asset)):'';
+        $asset=self::theme_asset(self::background_asset($style,$layout));$data=is_readable($asset)?base64_encode(file_get_contents($asset)):'';
         $esc=static function($text) {return htmlspecialchars((string)$text,ENT_QUOTES|ENT_XML1,'UTF-8');};
         $s='<svg xmlns="http://www.w3.org/2000/svg" width="'.$w.'" height="'.$h.'" viewBox="0 0 '.$w.' '.$h.'">';
         $s.='<defs><clipPath id="rounded"><rect width="'.$w.'" height="'.$h.'" rx="16"/></clipPath></defs><g clip-path="url(#rounded)">';
@@ -430,9 +447,9 @@ final class WS40_Signature_Themes {
             if (!empty($o['show_wind'])) $s.=$icon('wind',26,178,44,44).$t(77,198,12,'WIND',$p['soft']).$t(77,230,22,$c['wind'],$p['wind'],'700');
             if (!empty($o['show_gust'])) $s.=$icon('gust',286,178,44,44).$t(337,198,12,'MAX WIND / GUST',$p['soft']).$t(337,230,22,$c['gust'],$p['gust'],'700');
             $s.=$t(23,268,11,$c['footer'],$p['soft']);
-            $s.='<rect x="398" y="241" width="145" height="26" rx="12" fill="#ffffff" fill-opacity=".55"/>';
+            $s.='<rect x="398" y="241" width="145" height="26" rx="12" fill="'.($style === 'christmas' ? '#123a31' : '#ffffff').'" fill-opacity=".55"/>';
             $s.=$t(410,260,10,'Powered by',$p['soft']);
-            $logoPath=$style==='dark' ? self::forest_logo_path() : dirname(__DIR__).'/assets/ws40-meteotemplate-logo.png';
+            $logoPath=in_array($style, array('dark', 'christmas'), true) ? self::forest_logo_path() : dirname(__DIR__).'/assets/ws40-meteotemplate-logo.png';
             if (is_readable($logoPath)) { $s.='<image x="470" y="243" width="68" height="18" href="data:image/png;base64,'.base64_encode(file_get_contents($logoPath)).'"/>'; }
             else { $s.=$t(500,268,13,'WS40',$p['accent'],'700'); }
         } else {
@@ -449,9 +466,9 @@ final class WS40_Signature_Themes {
             $statusColor=($c['state']==='online')?$p['status']:(($c['state']==='stale')?'#eab856':'#ed6c76');
             $s.='<circle cx="23" cy="93" r="4" fill="'.$statusColor.'"/>';
             $s.=$t(32,97,10,$c['footer'],$p['soft']);
-            $s.='<rect x="689" y="79" width="198" height="24" rx="12" fill="#ffffff" fill-opacity=".55"/>';
+            $s.='<rect x="689" y="79" width="198" height="24" rx="12" fill="'.($style === 'christmas' ? '#123a31' : '#ffffff').'" fill-opacity=".55"/>';
             $s.=$t(704,97,10,'Powered by',$p['soft']);
-            $logoPath=$style==='dark' ? self::forest_logo_path() : dirname(__DIR__).'/assets/ws40-meteotemplate-logo.png';
+            $logoPath=in_array($style, array('dark', 'christmas'), true) ? self::forest_logo_path() : dirname(__DIR__).'/assets/ws40-meteotemplate-logo.png';
             if (is_readable($logoPath)) { $s.='<image x="786" y="80" width="92" height="24" href="data:image/png;base64,'.base64_encode(file_get_contents($logoPath)).'"/>'; } else { $s.=$t(804,97,12,'WS40',$p['accent'],'700'); }
         }
         return $s.'</g></svg>';

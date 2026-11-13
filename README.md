@@ -2,11 +2,11 @@
 
 A WordPress plugin that creates live weather signatures for websites, forums and email.
 
-Current version: **0.4.5**. All built-in interface labels and documentation are in English.
+Current version: **0.4.6**. All built-in interface labels and documentation are in English.
 
 ## Download and installation
 
-Download the [installable v0.4.5 ZIP](dist/ws40-weather-signature-v0.4.5.zip), then upload it through **WordPress → Plugins → Add New Plugin → Upload Plugin**.
+Download the [installable v0.4.6 ZIP](dist/ws40-weather-signature-v0.4.6.zip), then upload it through **WordPress → Plugins → Add New Plugin → Upload Plugin**.
 
 The generic **Code → Download ZIP** archive also includes repository documentation and development tools. Use the package in `dist` to install the plugin.
 
@@ -14,7 +14,7 @@ The plugin directory remains `ws40-weather-signature`. When updating, confirm re
 
 ## Features
 
-- Light Breeze, Midnight Weather, Boletus Forest and Custom designs.
+- Light Breeze, Midnight Weather, Boletus Forest, Custom and Christmas Glow designs.
 - A 900 × 105 px banner and a 560 × 280 px card.
 - Weather readings from a local WS40 database or a configurable JSON endpoint.
 - PNG rendering with GD, with an SVG fallback.
@@ -23,6 +23,7 @@ The plugin directory remains `ws40-weather-signature`. When updating, confirm re
 ```text
 [ws40_weather_signature layout="compact" style="minimal"]
 [ws40_weather_signature layout="card" style="custom"]
+[ws40_weather_signature style="christmas"]
 [ws40_weather_signature_live refresh="300"]
 ```
 
@@ -41,6 +42,10 @@ Run `python3 scripts/build.py` to generate an installable ZIP containing only th
 The GitHub Actions workflow is configured to check PHP syntax on PHP 7.4, 8.0, 8.2 and 8.3. It does not perform WordPress.org directory submission checks.
 
 See the [package review](REVIEW.md) for findings and validation limits.
+
+## Changes in 0.4.6
+
+- Added Christmas Glow in the theme gallery, compact banner and card layouts.
 
 ## Changes in 0.4.5
 

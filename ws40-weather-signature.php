@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: WS40 Weather Signature
- * Description: Creates live weather signature images for forums and email, with four selectable visual styles, compact/card layouts and configurable weather data sources.
- * Version: 0.4.5
+ * Description: Creates live weather signature images for forums and email, with five selectable visual styles, compact/card layouts and configurable weather data sources.
+ * Version: 0.4.6
  * Author: John Martin
  * Requires at least: 5.8
  * Requires PHP: 7.4
@@ -490,7 +490,7 @@ class WS40_Weather_Signature_044 {
         <p>Create live weather signatures for forums and email. The images refresh from your selected data source; the forum or email service may cache images.</p>
         <h2>Weather Signature gallery</h2>
         <p class="description">Boletus Forest retains its woodland design. The Custom style lets you create your own banner using colors, image and text settings below.</p>
-        <p>Choose one of four dynamic designs. Every preview uses the same live WS40 readings; no temperature or weather values are preprinted in the templates.</p>
+        <p>Choose one of five dynamic designs. Every preview uses the same live WS40 readings; no temperature or weather values are preprinted in the templates.</p>
         <form method="post" action="options.php"><?php settings_fields('ws40_weather_signature_group'); ?>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,425px),1fr));gap:16px;max-width:1160px;margin:15px 0 25px">
         <?php foreach (WS40_Signature_Themes::names() as $style_id=>$style_label):
@@ -504,7 +504,7 @@ class WS40_Weather_Signature_044 {
         <?php endforeach; ?></div>
         <p><strong>Card preview with selected default style</strong><br><img style="max-width:100%;height:auto" src="<?php echo esc_url(add_query_arg('preview',time(),$card)); ?>" alt="Weather card preview"></p>
         <p class="description">Select a style and save below to use it as the default for existing image URLs. You can also force an individual design using the style URL parameter or shortcode.</p>
-        <h2>Branding and design</h2><p class="description">The site name and displayed domain apply to all four themes; graphic color controls below apply only to Custom.</p><table class="form-table"><tbody>
+        <h2>Branding and design</h2><p class="description">The site name and displayed domain apply to all five themes; graphic color controls below apply only to Custom.</p><table class="form-table"><tbody>
         <?php $this->text_field('site_name','Displayed site name',$o); $this->text_field('domain','Displayed domain name',$o); ?>
         <?php foreach (array('bg'=>'Background color','text'=>'Text color','accent'=>'Accent color','border'=>'Border color') as $k=>$label): ?><tr><th><label for="<?php echo esc_attr($k); ?>"><?php echo esc_html($label); ?></label></th><td><input type="color" id="<?php echo esc_attr($k); ?>" name="<?php echo esc_attr(self::OPT.'['.$k.']'); ?>" value="<?php echo esc_attr($o[$k]); ?>"></td></tr><?php endforeach; ?>
         <tr><th colspan="2"><h3>Weather field colors</h3><p class="description">Choose separate colors for each field label and its reading. These controls apply to the Custom banner only. The three preset themes retain their coordinated colors.</p></th></tr>
