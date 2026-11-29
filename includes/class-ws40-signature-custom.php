@@ -135,8 +135,52 @@ final class WS40_Signature_Custom {
         }
         imagealphablending($im,true);
     }
+    /** Skin for the shared 500 x 100 banner layout. */
+    private static function banner_skin($o) {
+        $f_labels = self::fields($o, array(), '', '', '', '')['labels'];
+        $panel=self::color($o,'custom_panel','#194869');
+        $op=max(0,min(100,(int)($o['custom_panel_opacity'] ?? 84)))/100;
+        $x0=8; $x1=492;
+        $soft=self::color($o,'custom_soft','#c3deea');
+        return array(
+            'x0'=>$x0, 'x1'=>$x1, 'temp_w'=>126,
+            'panels'=>array(
+                array('rect',$x0,4,$x1-$x0,22,8,$panel,$op),
+                array('rect',$x0,29,$x1-$x0,46,9,$panel,$op),
+                array('rect',$x0,78,$x1-$x0,19,8,self::color($o,'custom_footer','#09263e'),0.94),
+            ),
+            'location_icon'=>false,
+            'site'=>self::color($o,'text','#ffffff'), 'domain'=>$soft,
+            'separator'=>null, 'divider'=>self::color($o,'border','#315875'),
+            'temp'=>self::color($o,'accent','#65d6ff'), 'temp_label'=>$soft, 'title'=>'#ffffff',
+            'titles'=>array(
+                'humidity'=>self::color($o,'humidity_label_color','#ffffff'),
+                'wind'=>self::color($o,'wind_label_color','#ffffff'),
+                'gust'=>self::color($o,'gust_label_color','#ffffff'),
+            ),
+            'values'=>array(
+                'humidity'=>self::color($o,'humidity_value_color','#ffffff'),
+                'wind'=>self::color($o,'wind_value_color','#ffffff'),
+                'gust'=>self::color($o,'gust_value_color','#ffffff'),
+            ),
+            'labels'=>array('temp'=>$f_labels['temperature'],'humidity'=>$f_labels['humidity'],'wind'=>$f_labels['wind'],'gust'=>$f_labels['gust']),
+            'footer'=>$soft, 'status'=>array('#47dc91','#ffc44c','#fa697a'),
+            'pill'=>null, 'powered'=>$soft, 'logo'=>self::logo($o),
+        );
+    }
     public static function render_png($layout,$o,$d,$temp,$wind,$gust,$footer) {
-        list($w,$h)=($layout==='card') ? array(560,280) : array(900,105);
+        if ($layout!=='card') {
+            $w=WS40_Signature_Banner::W; $h=WS40_Signature_Banner::H;
+            $im=WS40_Signature_Banner::gd_canvas();
+            $photo=!empty($o['bg_image_url']) ? self::remote_image($o['bg_image_url']) : false;
+            if (is_array($photo)) self::cover_png($im,$photo['raw'],$w,$h);
+            elseif (empty($o['transparent_bg'])) imagefilledrectangle($im,0,0,$w,$h,self::rgba($im,self::color($o,'bg','#102b46')));
+            $c=WS40_Signature_Banner::content($o,$d,$temp,$wind,$gust,$footer);
+            WS40_Signature_Banner::gd_draw($im,WS40_Signature_Banner::ops(self::banner_skin($o),$o,$c));
+            WS40_Signature_Banner::gd_finish($im);
+            return;
+        }
+        list($w,$h)=array(560,280);
         $f=self::fields($o,$d,$temp,$wind,$gust,$footer);
         $im=imagecreatetruecolor($w,$h);
         imagealphablending($im,false);imagesavealpha($im,true);
@@ -183,48 +227,23 @@ final class WS40_Signature_Custom {
             self::txt($im,$f['footer'],36,264,10,$soft,false,290);
             self::txt($im,'Powered by',365,264,9,$soft,false,69);
             self::asset_png($im,self::logo($o),436,247,99,26);
-        } else {
-            self::box($im,12,5,876,27,9,$panel,$alpha);
-            self::box($im,12,35,876,46,10,$panel,$alpha);
-            self::box($im,12,84,876,19,8,$footer_bg,8);
-            self::txt($im,$f['site'],20,24,15,$text,true,540);
-            $domain=self::clip_string($f['domain'],11,250);
-            self::txt($im,$domain,879-self::width($domain,11),24,11,$soft,false,250);
-            foreach (array(277,478,681) as $x) imagefilledrectangle($im,$x,41,$x+1,76,self::rgba($im,$border));
-            self::asset_png($im,self::icon('suncloud'),24,43,31,31);
-            self::txt($im,$f['temp'],62,66,25,$accent,true,145);
-            self::txt($im,$f['labels']['temperature'],64,77,9,$soft,true,165);
-            if (!empty($o['show_humidity'])) {
-                self::asset_png($im,self::icon('drop'),288,44,30,30);
-                self::txt($im,$f['labels']['humidity'],322,52,9,self::color($o,'humidity_label_color','#ffffff'),true,145);
-                self::txt($im,$f['humidity'],322,70,17,self::color($o,'humidity_value_color','#ffffff'),true,145);
-            }
-            if (!empty($o['show_wind'])) {
-                self::asset_png($im,self::icon('wind'),489,44,30,30);
-                self::txt($im,$f['labels']['wind'],522,52,9,self::color($o,'wind_label_color','#ffffff'),true,143);
-                self::txt($im,$f['wind'],522,70,16,self::color($o,'wind_value_color','#ffffff'),true,145);
-            }
-            if (!empty($o['show_gust'])) {
-                self::asset_png($im,self::icon('gust'),692,44,30,30);
-                self::txt($im,$f['labels']['gust'],725,52,9,self::color($o,'gust_label_color','#ffffff'),true,142);
-                self::txt($im,$f['gust'],725,70,16,self::color($o,'gust_value_color','#ffffff'),true,145);
-            }
-            imagefilledellipse($im,23,94,7,7,self::rgba($im,$f['state']==='online'?'#47dc91':($f['state']==='stale'?'#ffc44c':'#fa697a')));
-            self::txt($im,$f['footer'],32,98,9,$soft,false,580);
-            self::txt($im,'Powered by',694,98,9,$soft,false,72);
-            self::asset_png($im,self::logo($o),775,81,107,24);
         }
         self::rounded_corners($im,$w,$h);
         imagepng($im);
         imagedestroy($im);
     }
-    private static function clip_string($str,$size,$max) {
-        $str=(string)$str;
-        while (self::width($str,$size)>$max && strlen($str)>1) $str=function_exists('mb_substr') ? mb_substr($str,0,-1,'UTF-8') : substr($str,0,-1);
-        return $str;
-    }
     public static function render_svg($layout,$o,$d,$temp,$wind,$gust,$footer) {
-        list($w,$h)=($layout==='card') ? array(560,280) : array(900,105);
+        if ($layout!=='card') {
+            $w=WS40_Signature_Banner::W; $h=WS40_Signature_Banner::H;
+            $esc=static function($v){return htmlspecialchars((string)$v,ENT_QUOTES|ENT_XML1,'UTF-8');};
+            $s=WS40_Signature_Banner::svg_open('ws40-custom-banner-round');
+            $photo=!empty($o['bg_image_url']) ? self::remote_image($o['bg_image_url']) : false;
+            if ($photo) $s.='<image x="0" y="0" width="'.$w.'" height="'.$h.'" preserveAspectRatio="xMidYMid slice" href="data:'.$esc($photo['mime']).';base64,'.base64_encode($photo['raw']).'"/>';
+            elseif (empty($o['transparent_bg'])) $s.='<rect width="'.$w.'" height="'.$h.'" fill="'.$esc(self::color($o,'bg','#102b46')).'"/>';
+            $c=WS40_Signature_Banner::content($o,$d,$temp,$wind,$gust,$footer);
+            return $s.WS40_Signature_Banner::svg_draw(WS40_Signature_Banner::ops(self::banner_skin($o),$o,$c)).'</g></svg>';
+        }
+        list($w,$h)=array(560,280);
         $f=self::fields($o,$d,$temp,$wind,$gust,$footer);
         $esc=static function($v){return htmlspecialchars((string)$v,ENT_QUOTES|ENT_XML1,'UTF-8');};
         $t=static function($x,$y,$size,$label,$color,$bold=false)use($esc){return '<text x="'.$x.'" y="'.$y.'" font-family="DejaVu Sans,Arial,sans-serif" font-size="'.$size.'" font-weight="'.($bold?'700':'400').'" fill="'.$esc($color).'">'.$esc($label).'</text>';};
@@ -252,16 +271,6 @@ final class WS40_Signature_Custom {
             if (!empty($o['show_gust'])) $s.=$img('gust',291,182,41,41).$t(336,193,10,$f['labels']['gust'],self::color($o,'gust_label_color','#ffffff'),true).$t(336,224,20,$f['gust'],self::color($o,'gust_value_color','#ffffff'),true);
             $s.='<circle cx="27" cy="260" r="4" fill="'.$status.'"/>'.$t(36,264,10,$f['footer'],$soft).$t(365,264,9,'Powered by',$soft);
             if ($logo) $s.='<image x="436" y="247" width="99" height="26" href="'.$logo_xml.'"/>';
-        } else {
-            $s.=$rect(12,5,876,27,9,$panel,$op).$rect(12,35,876,46,10,$panel,$op).$rect(12,84,876,19,8,$foot,.94);
-            $s.=$t(20,24,15,self::clip_string($f['site'],15,540),$text,true).'<text x="879" y="24" text-anchor="end" font-family="DejaVu Sans,Arial,sans-serif" font-size="11" fill="'.$soft.'">'.$esc(self::clip_string($f['domain'],11,250)).'</text>';
-            foreach(array(277,478,681) as $x) $s.='<line x1="'.$x.'" y1="41" x2="'.$x.'" y2="76" stroke="'.$border.'"/>';
-            $s.=$img('suncloud',24,43,31,31).$t(62,66,25,$f['temp'],$accent,true).$t(64,77,9,$f['labels']['temperature'],$soft,true);
-            if (!empty($o['show_humidity'])) $s.=$img('drop',288,44,30,30).$t(322,52,9,$f['labels']['humidity'],self::color($o,'humidity_label_color','#ffffff'),true).$t(322,70,17,$f['humidity'],self::color($o,'humidity_value_color','#ffffff'),true);
-            if (!empty($o['show_wind'])) $s.=$img('wind',489,44,30,30).$t(522,52,9,$f['labels']['wind'],self::color($o,'wind_label_color','#ffffff'),true).$t(522,70,16,$f['wind'],self::color($o,'wind_value_color','#ffffff'),true);
-            if (!empty($o['show_gust'])) $s.=$img('gust',692,44,30,30).$t(725,52,9,$f['labels']['gust'],self::color($o,'gust_label_color','#ffffff'),true).$t(725,70,16,$f['gust'],self::color($o,'gust_value_color','#ffffff'),true);
-            $s.='<circle cx="23" cy="94" r="3.5" fill="'.$status.'"/>'.$t(32,98,9,$f['footer'],$soft).$t(694,98,9,'Powered by',$soft);
-            if ($logo) $s.='<image x="775" y="81" width="107" height="24" href="'.$logo_xml.'"/>';
         }
         return $s.'</g></svg>';
     }

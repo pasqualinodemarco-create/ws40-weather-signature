@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WS40 Weather Signature
  * Description: Creates live weather signature images for forums and email, with five selectable visual styles, compact/card layouts and configurable weather data sources.
- * Version: 0.4.6
+ * Version: 0.5.0
  * Author: John Martin
  * Requires at least: 5.8
  * Requires PHP: 7.4
@@ -11,6 +11,7 @@
  */
 if (!defined('ABSPATH')) { exit; }
 require_once plugin_dir_path(__FILE__) . 'includes/class-ws40-signature-themes.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-ws40-signature-banner.php';
 require_once plugin_dir_path(__FILE__) . 'includes/class-ws40-signature-custom.php';
 
 if (!class_exists('WS40_Weather_Signature_044', false)) {
@@ -497,7 +498,7 @@ class WS40_Weather_Signature_044 {
             $theme_url=add_query_arg(array('ws40_weather_signature'=>'compact','style'=>$style_id),home_url('/')); ?>
             <label style="display:block;box-sizing:border-box;background:#fff;padding:14px 14px 12px;border:2px solid <?php echo ($o['style'] === $style_id) ? '#2271b1' : '#d9e0e7'; ?>;border-radius:10px;cursor:pointer">
                 <span style="display:flex;gap:8px;align-items:center;margin-bottom:10px;font-size:14px;font-weight:600"><input type="radio" name="<?php echo esc_attr(self::OPT.'[style]'); ?>" value="<?php echo esc_attr($style_id); ?>" <?php checked($o['style'],$style_id); ?>><?php echo esc_html($style_label); ?><?php if($o['style']===$style_id): ?><span style="color:#2271b1;font-size:12px">(selected)</span><?php endif; ?></span>
-                <img loading="lazy" src="<?php echo esc_url(add_query_arg('preview',time(),$theme_url)); ?>" width="900" style="display:block;width:100%;max-width:100%;height:auto;border-radius:6px" alt="<?php echo esc_attr($style_label); ?> weather preview">
+                <img loading="lazy" src="<?php echo esc_url(add_query_arg('preview',time(),$theme_url)); ?>" width="500" style="display:block;width:100%;max-width:100%;height:auto;border-radius:6px" alt="<?php echo esc_attr($style_label); ?> weather preview">
                 <span style="display:block;margin-top:9px;overflow-wrap:anywhere;font-size:11px;color:#42566c;user-select:all"><?php echo esc_html($theme_url); ?></span>
                 <span style="display:block;margin-top:5px;font-size:11px;color:#637487">Shortcode: <code>[ws40_weather_signature style="<?php echo esc_attr($style_id); ?>"]</code></span>
             </label>
