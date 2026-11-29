@@ -3,13 +3,13 @@ Contributors: ws40
 Tags: weather, signature, forum, email, weather station
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 0.4.6
+Stable tag: 0.5.0
 License: GPLv2 or later
 
 Live, dynamically updated weather signature images for WordPress, forums, and email.
 
 == Description ==
-Generate a 900 × 105 horizontal banner or a 560 × 280 weather card from local WS40 records or an external JSON weather API. Choose Light Breeze, Midnight Weather, Boletus Forest, Custom, or Christmas Glow.
+Generate a 500 × 100 horizontal banner or a 560 × 280 weather card from local WS40 records or an external JSON weather API. Choose Light Breeze, Midnight Weather, Boletus Forest, Custom, or Christmas Glow.
 
 == Features ==
 * Five designs, each available in compact and card formats.
@@ -55,6 +55,12 @@ The older style=classic and style=scenic URLs are mapped to Light Breeze and Bol
 * The plugin does not alter the WS40 weather database.
 
 == Changelog ==
+= 0.5.0 =
+* The compact banner is now 500 × 100 pixels, the classic forum-signature size, in every design.
+* One shared banner layout for PNG and SVG: same positions and sizes in both formats.
+* Long readings shrink slightly before they are shortened.
+* Christmas Glow and Boletus Forest keep their artwork at its own proportions at the edges.
+
 = 0.4.6 =
 * Added Christmas Glow for compact signatures and weather cards.
 * Select Christmas Glow in the gallery or use style="christmas" in the image shortcode.
